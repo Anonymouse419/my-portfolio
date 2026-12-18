@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Asiwome Evenunye Agyeman | Computer Engineering Portfolio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header class="hero">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content container">
+        <span class="badge">KNUST • Level 100 Computer Engineering</span>
+
+        <h1>Asiwome Evenunye Agyeman</h1>
+
+        <p>
+            I am a proud student of KNUST who is passionate about technology
+            and a <strong>Computer Engineer</strong> in training.
+        </p>
+
+        <nav class="hero-nav" aria-label="Primary navigation">
+            <a href="#about">About</a>
+            <a href="#timetable">Timetable</a>
+            <a href="#courses">Courses</a>
+            <a href="#contact">Contact</a>
+
+            <a href="https://github.com/Anonymouse419"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn-outline">GitHub Profile</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="card about-grid">
+
+        <div class="about-text">
+            <h2>About Me</h2>
+
+            <p class="lead">First Year Computer Engineering Student</p>
+
+            <div class="info-block">
+                <h3>Hobbies</h3>
+                <p>
+                    My hobbies include reading, playing video games,
+                    and exploring the internet looking for ways to create
+                    a site that could potentially help others.
+                </p>
+            </div>
+
+            <div class="info-block">
+                <h3>Goals</h3>
+                <p>
+                    My goals are to become a proficient software developer
+                    and to contribute to the field of technology in
+                    meaningful ways.
+                </p>
+            </div>
+
+            <button type="button" class="btn" id="hoverButton">
+                Hover me
+            </button>
+        </div>
+
+        <figure class="featured-media">
+            <img src="Profile.jpg" alt="Personal profile photograph">
+            <figcaption>Building & Exploring Tech</figcaption>
+        </figure>
+
+    </section>
+
+    <!-- TIMETABLE SECTION -->
+    <section id="timetable" class="card">
+
+        <h2>Weekly Timetable</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <caption>Level 100 Lecture Schedule</caption>
+
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Morning / Afternoon Session</th>
+                        <th>Evening Session</th>
+                        <th>Total Hours</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <th>Monday</th>
+                        <td>10:30 AM – 12:30 PM</td>
+                        <td>4:00 PM – 6:00 PM</td>
+                        <td>4 hrs</td>
+                    </tr>
+                    <tr>
+                        <th>Tuesday</th>
+                        <td>8:00 AM – 6:00 PM</td>
+                        <td>—</td>
+                        <td>10 hrs</td>
+                    </tr>
+                    <tr>
+                        <th>Wednesday</th>
+                        <td>—</td>
+                        <td>5:00 PM – 7:00 PM</td>
+                        <td>2 hrs</td>
+                    </tr>
+                    <tr>
+                        <th>Thursday</th>
+                        <td>1:00 PM – 4:00 PM</td>
+                        <td>—</td>
+                        <td>3 hrs</td>
+                    </tr>
+                    <tr>
+                        <th>Friday</th>
+                        <td>8:00 AM – 3:00 PM</td>
+                        <td>—</td>
+                        <td>7 hrs</td>
+                    </tr>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th colspan="3">Total Weekly Lecture Hours</th>
+                        <td><strong>26 hrs</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- COURSES AND CWA SECTION -->
+    <section id="courses" class="card">
+
+        <h2>Courses & Academic Performance</h2>
+
+        <p class="section-description">
+            Enter your course details and marks to calculate your grades
+            and cumulative weighted average.
+        </p>
+
+        <div class="table-wrapper">
+            <table id="courseTable">
+
+                <caption>Academic Performance Overview</caption>
+
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Credit Hours</th>
+                        <th>Marks (%)</th>
+                        <th>Grade</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="courseBody">
+
+                    <tr class="course-row">
+                        <td>
+                            <input type="text" class="course-code"
+                                   value="ME 161" placeholder="Course code">
+                        </td>
+                        <td>
+                            <input type="text" class="course-title"
+                                   value="Basic Mechanics" placeholder="Course title">
+                        </td>
+                        <td>
+                            <input type="number" class="credit-input"
+                                   value="3" min="0.5" step="0.5">
+                        </td>
+                        <td>
+                            <input type="number" class="mark-input"
+                                   min="0" max="100" step="0.01"
+                                   placeholder="Mark">
+                        </td>
+                        <td><span class="grade-pill grade-empty">—</span></td>
+                        <td><button type="button" class="remove-btn">Remove</button></td>
+                    </tr>
+
+                    <tr class="course-row">
+                        <td>
+                            <input type="text" class="course-code"
+                                   value="COE 153" placeholder="Course code">
+                        </td>
+                        <td>
+                            <input type="text" class="course-title"
+                                   value="Engineering Technology" placeholder="Course title">
+                        </td>
+                        <td>
+                            <input type="number" class="credit-input"
+                                   value="2" min="0.5" step="0.5">
+                        </td>
+                        <td>
+                            <input type="number" class="mark-input"
+                                   min="0" max="100" step="0.01"
+                                   placeholder="Mark">
+                        </td>
+                        <td><span class="grade-pill grade-empty">—</span></td>
+                        <td><button type="button" class="remove-btn">Remove</button></td>
+                    </tr>
+
+                    <tr class="course-row">
+                        <td>
+                            <input type="text" class="course-code"
+                                   value="COE 181" placeholder="Course code">
+                        </td>
+                        <td>
+                            <input type="text" class="course-title"
+                                   value="Applied Electricity" placeholder="Course title">
+                        </td>
+                        <td>
+                            <input type="number" class="credit-input"
+                                   value="3" min="0.5" step="0.5">
+                        </td>
+                        <td>
+                            <input type="number" class="mark-input"
+                                   min="0" max="100" step="0.01"
+                                   placeholder="Mark">
+                        </td>
+                        <td><span class="grade-pill grade-empty">—</span></td>
+                        <td><button type="button" class="remove-btn">Remove</button></td>
+                    </tr>
+
+                    <tr class="course-row">
+                        <td>
+                            <input type="text" class="course-code"
+                                   value="CE 155" placeholder="Course code">
+                        </td>
+                        <td>
+                            <input type="text" class="course-title"
+                                   value="Environmental Studies" placeholder="Course title">
+                        </td>
+                        <td>
+                            <input type="number" class="credit-input"
+                                   value="2" min="0.5" step="0.5">
+                        </td>
+                        <td>
+                            <input type="number" class="mark-input"
+                                   min="0" max="100" step="0.01"
+                                   placeholder="Mark">
+                        </td>
+                        <td><span class="grade-pill grade-empty">—</span></td>
+                        <td><button type="button" class="remove-btn">Remove</button></td>
+                    </tr>
+
+                    <tr class="course-row">
+                        <td>
+                            <input type="text" class="course-code"
+                                   value="ME 159" placeholder="Course code">
+                        </td>
+                        <td>
+                            <input type="text" class="course-title"
+                                   value="Technical Drawing" placeholder="Course title">
+                        </td>
+                        <td>
+                            <input type="number" class="credit-input"
+                                   value="2" min="0.5" step="0.5">
+                        </td>
+                        <td>
+                            <input type="number" class="mark-input"
+                                   min="0" max="100" step="0.01"
+                                   placeholder="Mark">
+                        </td>
+                        <td><span class="grade-pill grade-empty">—</span></td>
+                        <td><button type="button" class="remove-btn">Remove</button></td>
+                    </tr>
+
+                    <tr class="course-row">
+                        <td>
+                            <input type="text" class="course-code"
+                                   value="ENGL 157" placeholder="Course code">
+                        </td>
+                        <td>
+                            <input type="text" class="course-title"
+                                   value="Communication Skills" placeholder="Course title">
+                        </td>
+                        <td>
+                            <input type="number" class="credit-input"
+                                   value="2" min="0.5" step="0.5">
+                        </td>
+                        <td>
+                            <input type="number" class="mark-input"
+                                   min="0" max="100" step="0.01"
+                                   placeholder="Mark">
+                        </td>
+                        <td><span class="grade-pill grade-empty">—</span></td>
+                        <td><button type="button" class="remove-btn">Remove</button></td>
+                    </tr>
+
+                    <tr class="course-row">
+                        <td>
+                            <input type="text" class="course-code"
+                                   value="MATH 151" placeholder="Course code">
+                        </td>
+                        <td>
+                            <input type="text" class="course-title"
+                                   value="Algebra" placeholder="Course title">
+                        </td>
+                        <td>
+                            <input type="number" class="credit-input"
+                                   value="4" min="0.5" step="0.5">
+                        </td>
+                        <td>
+                            <input type="number" class="mark-input"
+                                   min="0" max="100" step="0.01"
+                                   placeholder="Mark">
+                        </td>
+                        <td><span class="grade-pill grade-empty">—</span></td>
+                        <td><button type="button" class="remove-btn">Remove</button></td>
+                    </tr>
+
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th colspan="2">Total Credit Hours</th>
+                        <td id="totalCredits">18</td>
+                        <td colspan="3"> </td>
+                    </tr>
+                </tfoot>
+
+            </table>
+        </div>
+
+        <button type="button" id="addCourseBtn" class="btn add-course-btn">
+            + Add Course
+        </button>
+
+        <div id="cwa-summary" class="cwa-summary" aria-live="polite">
+            Enter your actual course marks to calculate your CWA.
+        </div>
+
+        <div class="grading-guide">
+            <h3>Grading Guide</h3>
+            <p>A: 70–100 | B: 60–69 | C: 50–59 | D: 40–49 | F: Below 40</p>
+        </div>
+
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="card contact-grid">
+
+        <div class="contact-details">
+            <h2>Contact Information</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <caption>Reach Out Directly</caption>
+                    <tbody>
+                        <tr>
+                            <th>Email</th>
+                            <td>
+                                <a href="mailto:agyemanasiwome0@gmail.com">
+                                    agyemanasiwome0@gmail.com
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Phone</th>
+                            <td>
+                                <a href="tel:+233536997475">+233536997475</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>GitHub</th>
+                            <td>
+                                <a href="https://github.com/Anonymouse419"
+                                   target="_blank" rel="noopener noreferrer">
+                                    github.com/Anonymouse419
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="contact-form-wrap">
+            <h3>Send a Message</h3>
+
+            <form action="#" method="post" class="contact-form">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name"
+                           placeholder="Your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email"
+                           placeholder="Your email address" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="level">Level</label>
+                    <select id="level" name="level">
+                        <option value="100">100 Level</option>
+                        <option value="200">200 Level</option>
+                        <option value="300">300 Level</option>
+                        <option value="400">400 Level</option>
+                    </select>
+                </div>
+
+                <fieldset class="form-fieldset">
+                    <legend>Preferred Session</legend>
+
+                    <label class="inline-option">
+                        <input type="radio" name="time" value="Morning">
+                        Morning
+                    </label>
+
+                    <label class="inline-option">
+                        <input type="radio" name="time" value="Afternoon">
+                        Afternoon
+                    </label>
+                </fieldset>
+
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="3"
+                              placeholder="Write your message here..."
+                              required></textarea>
+                </div>
+
+                <label class="inline-option checkbox-row">
+                    <input type="checkbox" name="updates">
+                    Send me updates
+                </label>
+
+                <button type="submit" class="btn btn-submit">
+                    Submit Message
+                </button>
+
+            </form>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>
+            &copy; 2026 Asiwome Evenunye Agyeman.
+            Built with HTML, CSS & JavaScript.
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>
