@@ -1,416 +1,304 @@
 
-document.addEventListener("DOMContentLoaded", function () {
-    initCWACalculator();
-    initContactForm();
-    initHoverButton();
-    initScrollSpy();
-    initImageFallback();
-});
+"use strict";
 
-/* =================================
-   GRADING SYSTEM
-================================= */
+// =========================
+// STUDENT PROFILE
+// =========================
 
-function getKNUSTGrade(mark) {
-    if (mark >= 70) {
-        return { grade: "A", className: "grade-a" };
-    }
+const studentName = document.getElementById("studentName");
+const programme = document.getElementById("programme");
+const level = document.getElementById("level");
 
-    if (mark >= 60) {
-        return { grade: "B", className: "grade-b" };
-    }
-
-    if (mark >= 50) {
-        return { grade: "C", className: "grade-c" };
-    }
-
-    if (mark >= 40) {
-        return { grade: "D", className: "grade-d" };
-    }
-
-    return { grade: "F", className: "grade-f" };
-}
-
-
-/* =================================
-   CWA CALCULATOR
-================================= */
-
-function initCWACalculator() {
-    const courseBody = document.querySelector("#courseBody");
-    const addCourseBtn = document.querySelector("#addCourseBtn");
-    const summary = document.querySelector("#cwa-summary");
-    const totalCreditsDisplay = document.querySelector("#totalCredits");
-
-    if (!courseBody || !addCourseBtn || !summary) return;
-
-    function calculateCWA() {
-        const rows = Array.from(
-            courseBody.querySelectorAll(".course-row")
+function loadProfile() {
+    try {
+        const profile = JSON.parse(
+            localStorage.getItem("studentProfile")
         );
 
-        let totalCredits = 0;
-        let weightedMarks = 0;
-        let completedCourses = 0;
-        let invalidCourses = 0;
-
-        rows.forEach(function (row) {
-            const creditInput = row.querySelector(".credit-input");
-            const markInput = row.querySelector(".mark-input");
-            const gradeBadge = row.querySelector(".grade-pill");
-
-            const credits = Number(creditInput.value);
-            const markText = markInput.value.trim();
-
-            // Validate credit hours
-            if (
-                creditInput.value.trim() === "" ||
-                !Number.isFinite(credits) ||
-                credits <= 0
-            ) {
-                creditInput.setCustomValidity(
-                    "Enter credit hours greater than zero."
-                );
-                invalidCourses++;
-            } else {
-                creditInput.setCustomValidity("");
-            }
-
-            // No mark entered yet
-            if (markText === "") {
-                gradeBadge.textContent = "—";
-                gradeBadge.className = "grade-pill grade-empty";
-                markInput.setCustomValidity("");
-                return;
-            }
-
-            const mark = Number(markText);
-
-            // Validate marks
-            if (
-                !Number.isFinite(mark) ||
-                mark < 0 ||
-                mark > 100
-            ) {
-                gradeBadge.textContent = "Invalid";
-                gradeBadge.className = "grade-pill grade-empty";
-
-                markInput.setCustomValidity(
-                    "Enter a mark between 0 and 100."
-                );
-
-                invalidCourses++;
-                return;
-            }
-
-            markInput.setCustomValidity("");
-
-            // Calculate grade
-            const result = getKNUSTGrade(mark);
-
-            gradeBadge.textContent = result.grade;
-            gradeBadge.className =
-                "grade-pill " + result.className;
-
-            // Include valid completed courses in CWA
-            if (
-                creditInput.value.trim() !== "" &&
-                Number.isFinite(credits) &&
-                credits > 0
-            ) {
-                totalCredits += credits;
-                weightedMarks += mark * credits;
-                completedCourses++;
-            }
-        });
-
-        // Display total credits for all valid courses
-        const allCredits = rows.reduce(function (sum, row) {
-            const value = Number(
-                row.querySelector(".credit-input").value
-            );
-
-            if (Number.isFinite(value) && value > 0) {
-                return sum + value;
-            }
-
-            return sum;
-        }, 0);
-
-        totalCreditsDisplay.textContent = allCredits.toFixed(1)
-            .replace(/\.0$/, "");
-
-        if (invalidCourses > 0) {
-            summary.textContent =
-                "Please correct the invalid course information.";
-            return;
+        if (profile) {
+            studentName.value = profile.name || "";
+            programme.value = profile.programme || "";
+            level.value = profile.level || "";
         }
-
-        if (completedCourses === 0) {
-            summary.textContent =
-                "Enter your course marks to calculate your CWA.";
-            return;
-        }
-
-        const cwa = weightedMarks / totalCredits;
-
-        summary.innerHTML =
-            "<strong>Current CWA: " +
-            cwa.toFixed(2) +
-            "%</strong>" +
-            "<br>Completed Courses: " +
-            completedCourses +
-            " of " +
-            rows.length +
-            "<br>Credit Hours Counted: " +
-            totalCredits.toFixed(1).replace(/\.0$/, "");
+    } catch (error) {
+        console.log("Could not load profile.");
     }
+}
+
+document.getElementById("saveProfile").addEventListener("click", function () {
+    const profile = {
+        name: studentName.value,
+        programme: programme.value,
+        level: level.value
+    };
+
+    localStorage.setItem("studentProfile", JSON.stringify(profile));
+
+    document.getElementById("profileMessage").textContent =
+        "Your profile has been saved.";
+});
 
 
-    /* ADD COURSE */
+// =========================
+// CWA CALCULATOR
+// =========================
 
-    function addCourse() {
+const courseBody = document.getElementById("courseBody");
+
+let courses = [];
+
+try {
+    courses = JSON.parse(localStorage.getItem("studentCourses")) || [];
+} catch (error) {
+    courses = [];
+}
+
+function saveCourses() {
+    localStorage.setItem("studentCourses", JSON.stringify(courses));
+}
+
+function grade(mark) {
+    if (mark >= 70) return "A";
+    if (mark >= 60) return "B";
+    if (mark >= 50) return "C";
+    if (mark >= 40) return "D";
+    return "F";
+}
+
+function safeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
+
+function calculateCWA() {
+    let creditsTotal = 0;
+    let weightedTotal = 0;
+    let count = 0;
+
+    courses.forEach(function (course) {
+        const credits = Number(course.credits);
+        const mark = Number(course.mark);
+
+        if (
+            course.credits !== "" &&
+            course.mark !== "" &&
+            Number.isFinite(credits) &&
+            Number.isFinite(mark) &&
+            credits > 0 &&
+            mark >= 0 &&
+            mark <= 100
+        ) {
+            creditsTotal += credits;
+            weightedTotal += credits * mark;
+            count++;
+        }
+    });
+
+    const result = creditsTotal > 0
+        ? weightedTotal / creditsTotal
+        : 0;
+
+    document.getElementById("totalCredits").textContent =
+        creditsTotal.toFixed(1);
+
+    document.getElementById("courseCount").textContent = count;
+
+    document.getElementById("cwaResult").textContent =
+        result.toFixed(2);
+}
+
+function renderCourses() {
+    courseBody.innerHTML = "";
+
+    courses.forEach(function (course, index) {
         const row = document.createElement("tr");
 
-        row.className = "course-row";
-
         row.innerHTML = `
-            <td>
-                <input type="text"
-                       class="course-code"
-                       placeholder="Course code">
-            </td>
-
-            <td>
-                <input type="text"
-                       class="course-title"
-                       placeholder="Course title">
-            </td>
-
-            <td>
-                <input type="number"
-                       class="credit-input"
-                       min="0.5"
-                       step="0.5"
-                       placeholder="Credits">
-            </td>
-
-            <td>
-                <input type="number"
-                       class="mark-input"
-                       min="0"
-                       max="100"
-                       step="0.01"
-                       placeholder="Mark">
-            </td>
-
-            <td>
-                <span class="grade-pill grade-empty">—</span>
-            </td>
-
-            <td>
-                <button type="button" class="remove-btn">
-                    Remove
-                </button>
-            </td>
+            <td><input data-field="code" value="${safeText(course.code)}"></td>
+            <td><input data-field="name" value="${safeText(course.name)}"></td>
+            <td><input data-field="credits" type="number" min="0" step="0.5" value="${safeText(course.credits)}"></td>
+            <td><input data-field="mark" type="number" min="0" max="100" value="${safeText(course.mark)}"></td>
+            <td class="grade">${course.mark === "" ? "-" : grade(Number(course.mark))}</td>
+            <td><button class="delete-button" data-delete="${index}">Delete</button></td>
         `;
 
         courseBody.appendChild(row);
-
-        calculateCWA();
-
-        row.querySelector(".course-code").focus();
-    }
-
-
-    /* REMOVE COURSE AND UPDATE CALCULATIONS */
-
-    courseBody.addEventListener("click", function (event) {
-        if (event.target.classList.contains("remove-btn")) {
-            event.target.closest(".course-row").remove();
-            calculateCWA();
-        }
     });
-
-
-    /* UPDATE CALCULATIONS WHEN INPUT CHANGES */
-
-    courseBody.addEventListener("input", function (event) {
-        if (
-            event.target.matches(".mark-input") ||
-            event.target.matches(".credit-input")
-        ) {
-            calculateCWA();
-        }
-    });
-
-    addCourseBtn.addEventListener("click", addCourse);
 
     calculateCWA();
 }
 
-
-/* =================================
-   CONTACT FORM
-================================= */
-
-function initContactForm() {
-    const form = document.querySelector(".contact-form");
-
-    if (!form) return;
-
-    const statusEl = document.createElement("p");
-
-    statusEl.className = "form-status";
-    statusEl.setAttribute("role", "status");
-    statusEl.setAttribute("aria-live", "polite");
-
-    form.appendChild(statusEl);
-
-    form.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const data = new FormData(form);
-
-        const name = String(data.get("name") || "").trim();
-        const email = String(data.get("email") || "").trim();
-        const message = String(data.get("message") || "").trim();
-
-        if (name.length < 2) {
-            setStatus("Please enter your full name.", "#f87171");
-            return;
-        }
-
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            setStatus("Please enter a valid email address.", "#f87171");
-            return;
-        }
-
-        if (message.length < 5) {
-            setStatus("Please write a short message.", "#f87171");
-            return;
-        }
-
-        setStatus(
-            "Thank you, " + name +
-            "! Your form has been checked. A real message service is not connected yet.",
-            "#4ade80"
-        );
-
-        form.reset();
+document.getElementById("addCourse").addEventListener("click", function () {
+    courses.push({
+        code: "",
+        name: "",
+        credits: "",
+        mark: ""
     });
 
-    function setStatus(message, color) {
-        statusEl.textContent = message;
-        statusEl.style.color = color;
+    saveCourses();
+    renderCourses();
+});
+
+courseBody.addEventListener("input", function (event) {
+    const field = event.target.dataset.field;
+    if (!field) return;
+
+    const row = event.target.closest("tr");
+    const index = Array.from(courseBody.children).indexOf(row);
+
+    courses[index][field] = event.target.value;
+
+    if (field === "mark") {
+        const mark = Number(event.target.value);
+        row.querySelector(".grade").textContent =
+            event.target.value !== "" && mark >= 0 && mark <= 100
+                ? grade(mark)
+                : "-";
     }
+
+    saveCourses();
+    calculateCWA();
+});
+
+courseBody.addEventListener("click", function (event) {
+    if (event.target.dataset.delete === undefined) return;
+
+    courses.splice(Number(event.target.dataset.delete), 1);
+
+    saveCourses();
+    renderCourses();
+});
+
+document.getElementById("calculateCWA").addEventListener("click", calculateCWA);
+
+
+// =========================
+// TIMETABLE
+// =========================
+
+const timetableBody = document.getElementById("timetableBody");
+
+let timetable = [];
+
+try {
+    timetable = JSON.parse(localStorage.getItem("studentTimetable")) || [];
+} catch (error) {
+    timetable = [];
 }
 
+function saveTimetable() {
+    localStorage.setItem("studentTimetable", JSON.stringify(timetable));
+}
 
-/* =================================
-   INTERACTIVE BUTTON
-================================= */
+function minutes(time) {
+    const parts = time.split(":");
+    return Number(parts[0]) * 60 + Number(parts[1]);
+}
 
-function initHoverButton() {
-    const btn = document.querySelector("#hoverButton");
+function renderTimetable() {
+    timetableBody.innerHTML = "";
 
-    if (!btn) return;
-
-    const messages = [
-        "Hover me",
-        "Keep shipping!",
-        "COE 100 Level Ready",
-        "Resetting..."
+    const days = [
+        "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday"
     ];
 
-    let index = 0;
+    timetable.sort(function (a, b) {
+        const difference = days.indexOf(a.day) - days.indexOf(b.day);
 
-    btn.addEventListener("click", function () {
-        index = (index + 1) % messages.length;
+        return difference || a.start.localeCompare(b.start);
+    });
 
-        btn.textContent = messages[index];
+    timetable.forEach(function (item, index) {
+        const row = document.createElement("tr");
 
-        if (index === messages.length - 1) {
-            setTimeout(function () {
-                index = 0;
-                btn.textContent = messages[0];
-            }, 900);
-        }
+        row.innerHTML = `
+            <td>${safeText(item.day)}</td>
+            <td>${safeText(item.course)}</td>
+            <td>${safeText(item.start)} - ${safeText(item.end)}</td>
+            <td>${safeText(item.venue)}</td>
+            <td>${safeText(item.lecturer)}</td>
+            <td><button class="delete-button" data-remove="${index}">Delete</button></td>
+        `;
+
+        timetableBody.appendChild(row);
     });
 }
 
+document.getElementById("addTimetable").addEventListener("click", function () {
+    const course = document.getElementById("courseTitle").value.trim();
+    const day = document.getElementById("courseDay").value;
+    const start = document.getElementById("startTime").value;
+    const end = document.getElementById("endTime").value;
+    const venue = document.getElementById("venue").value.trim();
+    const lecturer = document.getElementById("lecturer").value.trim();
 
-/* =================================
-   ACTIVE NAVIGATION
-================================= */
+    const message = document.getElementById("timetableMessage");
 
-function initScrollSpy() {
-    const navLinks = [
-        ...document.querySelectorAll('.hero-nav a[href^="#"]')
-    ];
-
-    const sections = navLinks
-        .map(function (link) {
-            return document.querySelector(link.getAttribute("href"));
-        })
-        .filter(Boolean);
-
-    if (
-        navLinks.length === 0 ||
-        sections.length === 0 ||
-        !("IntersectionObserver" in window)
-    ) {
+    if (!course || !start || !end) {
+        message.textContent = "Enter the course name and both times.";
         return;
     }
 
-    const observer = new IntersectionObserver(
-        function (entries) {
-            entries.forEach(function (entry) {
-                if (!entry.isIntersecting) return;
+    if (minutes(end) <= minutes(start)) {
+        message.textContent = "Ending time must be after starting time.";
+        return;
+    }
 
-                const id = "#" + entry.target.id;
-
-                navLinks.forEach(function (link) {
-                    const isActive =
-                        link.getAttribute("href") === id;
-
-                    link.style.color =
-                        isActive ? "#38bdf8" : "";
-
-                    link.style.textDecoration =
-                        isActive ? "underline" : "";
-                });
-            });
-        },
-        {
-            rootMargin: "-25% 0px -60% 0px"
-        }
-    );
-
-    sections.forEach(function (section) {
-        observer.observe(section);
+    const conflict = timetable.some(function (item) {
+        return item.day === day &&
+            minutes(start) < minutes(item.end) &&
+            minutes(end) > minutes(item.start);
     });
-}
 
+    if (conflict) {
+        message.textContent = "This lecture overlaps with another lecture.";
+        return;
+    }
 
-/* =================================
-   IMAGE FALLBACK
-================================= */
-
-function initImageFallback() {
-    const featuredImg = document.querySelector(".featured-media img");
-
-    if (!featuredImg) return;
-
-    featuredImg.addEventListener("error", function () {
-        featuredImg.style.display = "none";
-
-        const caption =
-            featuredImg.parentElement.querySelector("figcaption");
-
-        if (caption) {
-            caption.textContent =
-                "Image unavailable. Please check the image filename.";
-        }
+    timetable.push({
+        course: course,
+        day: day,
+        start: start,
+        end: end,
+        venue: venue,
+        lecturer: lecturer
     });
-}
+
+    saveTimetable();
+    renderTimetable();
+
+    document.getElementById("courseTitle").value = "";
+    document.getElementById("startTime").value = "";
+    document.getElementById("endTime").value = "";
+    document.getElementById("venue").value = "";
+    document.getElementById("lecturer").value = "";
+
+    message.textContent = "Lecture successfully added.";
+});
+
+timetableBody.addEventListener("click", function (event) {
+    if (event.target.dataset.remove === undefined) return;
+
+    timetable.splice(Number(event.target.dataset.remove), 1);
+
+    saveTimetable();
+    renderTimetable();
+});
+
+
+// =========================
+// START THE WEBSITE
+// =========================
+
+loadProfile();
+renderCourses();
+renderTimetable();
